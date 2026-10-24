@@ -1,5 +1,5 @@
 service vendor.hwcomposer-3 /vendor/bin/hw/android.hardware.composer.hwc3-service.slsi
-    class hal animation
+    class core animation
     user system
     group graphics drmrpc
     capabilities SYS_NICE
