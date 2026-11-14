@@ -39,6 +39,19 @@ cc_library_shared {
         "libexynos_headers",
     ],
 
+    // V4L2 ABI: this module talks to the Exynos SMFC JPEG node (/dev/video12,
+    // driver "exynos-jpeg") through VIDIOC_{TRY,S,G}_FMT, whose ioctl number
+    // encodes sizeof(struct v4l2_format). This device's 4.4 kernel ships
+    // VIDEO_MAX_PLANES 17 -> 384 bytes, while bionic's copy ships 8 -> 204/208,
+    // so a bionic-built caller gets -ENOTTY on every format ioctl and hardware
+    // JPEG encode never starts ("Failed to TRY_FMT for compression").
+    // The vendor tree used to supply the matching headers through
+    // TARGET_BOARD_KERNEL_HEADERS (config/BoardConfigCommon.mk, kernel-version
+    // 4.4 per BoardConfig7885.mk); Soong ignores that legacy variable, so the
+    // matching UAPI is vendored locally and searched before the sysroot.
+    // See v4l2_uapi/README.md; verify with hm_mod/v4l2_abi_selftest.sh.
+    local_include_dirs: ["v4l2_uapi"],
+
     export_include_dirs: ["include"],
 
     srcs: [
