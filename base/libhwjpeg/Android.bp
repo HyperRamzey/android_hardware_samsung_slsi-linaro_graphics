@@ -45,10 +45,12 @@ cc_library_shared {
     // VIDEO_MAX_PLANES 17 -> 384 bytes, while bionic's copy ships 8 -> 204/208,
     // so a bionic-built caller gets -ENOTTY on every format ioctl and hardware
     // JPEG encode never starts ("Failed to TRY_FMT for compression").
-    // The vendor tree used to supply the matching headers through
+    // The vendor tree supplies the matching headers through
     // TARGET_BOARD_KERNEL_HEADERS (config/BoardConfigCommon.mk, kernel-version
-    // 4.4 per BoardConfig7885.mk); Soong ignores that legacy variable, so the
-    // matching UAPI is vendored locally and searched before the sysroot.
+    // 4.4 per BoardConfig7885.mk). build/make auto-imports them into vendor
+    // Android.mk modules; after the Soong conversion they are out of reach
+    // unless a module lists "device_kernel_headers", so the matching UAPI is
+    // vendored locally here and searched before the sysroot.
     // See v4l2_uapi/README.md; verify with hm_mod/v4l2_abi_selftest.sh.
     local_include_dirs: ["v4l2_uapi"],
 

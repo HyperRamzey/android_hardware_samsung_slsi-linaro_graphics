@@ -41,13 +41,17 @@ hardware/samsung_slsi-linaro/config/BoardConfigCommon.mk:17
 ```
 
 with `TARGET_LINUX_KERNEL_VERSION := 4.4`
-(`hardware/samsung_slsi-linaro/config/BoardConfig7885.mk:17`). That is a legacy
-`Android.mk` variable; **Soong ignores `TARGET_GLOBAL_CFLAGS`**, so after the
-`Android.mk` → `Android.bp` conversion `libhwjpeg` silently fell back to bionic's
-UAPI. Hardware JPEG encode has therefore been dead on this ROM for every build
-built from Soong (`m_pop failed, request is not EXIST` in the HAL, no
-`jpeg_captured`, no still image), independently of stream ordering, crop tables
-or buffer managers.
+(`hardware/samsung_slsi-linaro/config/BoardConfig7885.mk:17`). build/make turns
+that into the `device_kernel_headers` header library and imports it into every
+vendor/product `Android.mk` module (`build/make/core/binary.mk:1717-1718`); Soong
+exposes the same directory as the `device_kernel_headers` `kernel_headers`
+module (`build/soong/Android.bp:56`) and gives it only to modules that list
+`header_libs: ["device_kernel_headers"]`. The `Android.mk` → `Android.bp`
+conversion (`d002992`) listed `libexynos_headers`, not `device_kernel_headers`,
+so `libhwjpeg` silently fell back to bionic's UAPI. Hardware JPEG encode has
+therefore been dead on this ROM for every build built from Soong
+(`m_pop failed, request is not EXIST` in the HAL, no `jpeg_captured`, no still
+image), independently of stream ordering, crop tables or buffer managers.
 
 ## What is here
 
