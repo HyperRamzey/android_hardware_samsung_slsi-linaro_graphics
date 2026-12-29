@@ -3,5 +3,6 @@ service vendor.hwcomposer-3 /vendor/bin/hw/android.hardware.composer.hwc3-servic
     user system
     group graphics drmrpc
     capabilities SYS_NICE
+    priority -20
     onrestart restart surfaceflinger
-    task_profiles ServiceCapacityLow
+    task_profiles ProcessCapacityHigh
